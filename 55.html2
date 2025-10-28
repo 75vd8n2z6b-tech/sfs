@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanwa’s Drinks Shop</title>
+  <style>
+    body { font-family:"Prompt", sans-serif; margin:0; padding:0; background:#fff8e7; text-align:center; }
+    header { background:#ffb84d; color:white; padding:25px 0; font-size:2rem; font-weight:bold; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+    h2 { margin-top:40px; color:#333; }
+    .menu { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; padding:20px; }
+    .drink { width:200px; background:#fff1d6; padding:15px; border-radius:15px; box-shadow:0 4px 6px rgba(0,0,0,0.1); transition:0.2s; text-align:center; }
+    .drink:hover { transform:scale(1.05); }
+    .drink img { width:100%; height:150px; object-fit:cover; border-radius:10px; }
+    .drink h3 { margin:10px 0 5px; color:#333; }
+    .drink p { margin:0; color:#666; }
+    .drink button { margin-top:10px; background:#ffb84d; color:white; border:none; padding:8px 15px; border-radius:8px; cursor:pointer; transition:0.2s; }
+    .drink button:hover { background:#ff9900; }
+    .cart { position:fixed; top:20px; right:20px; background:white; border:2px solid #ffb84d; border-radius:10px; padding:10px 20px; box-shadow:0 2px 8px rgba(0,0,0,0.2); font-weight:bold; cursor:pointer; z-index:1000; }
+    .cart-panel { position:fixed; top:0; right:-350px; width:350px; height:100%; background:#fff8e7; box-shadow:-4px 0 8px rgba(0,0,0,0.2); padding:20px; transition:right 0.3s; z-index:999; overflow-y:auto; }
+    .cart-panel.active { right:0; }
+    .cart-panel h3 { text-align:center; color:#333; }
+    .cart-item { display:flex; align-items:center; justify-content:space-between; margin:10px 0; padding:5px; border-bottom:1px solid #ccc; }
+    .cart-item img { width:50px; height:50px; object-fit:cover; border-radius:5px; }
+    .cart-item p { margin:0 5px; flex:1; text-align:left; }
+    .cart-item button { background:#ff4d4d; border:none; padding:5px 10px; color:white; border-radius:5px; cursor:pointer; }
+    .cart-total { text-align:center; font-weight:bold; margin-top:20px; }
+    footer { background:#ffb84d; color:white; padding:15px 0; margin-top:40px; font-weight:bold; }
+  </style>
+</head>
+<body>
+
+<header>🍹 Thanwa’s Drinks Shop 🍹</header>
+
+<div class="cart" id="cartBtn">🛒 ตะกร้า (<span id="cartCount">0</span>)</div>
+
+<div class="cart-panel" id="cartPanel">
+  <h3>ตะกร้าของคุณ</h3>
+  <div id="cartItems"></div>
+  <p class="cart-total">รวมทั้งหมด: <span id="cartTotal">0</span> บาท</p>
+</div>
+
+<h2>เมนูยอดนิยม</h2>
+<section class="menu" id="menu"></section>
+
+<footer>© 2025 Thanwa’s Drinks Shop — สดชื่นทุกวันกับ Thanwa 🍹</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  const drinks = [
+    { name: "ชาเย็น", price: 25, img: "https://cdn-icons-png.flaticon.com/512/1046/1046784.png" },
+    { name: "โกโก้เย็น", price: 30, img: "https://cdn-icons-png.flaticon.com/512/415/415733.png" },
+    { name: "นมสด", price: 20, img: "https://cdn-icons-png.flaticon.com/512/415/415700.png" },
+    { name: "น้ำมะนาวโซดา", price: 25, img: "https://cdn-icons-png.flaticon.com/512/3388/3388613.png" },
+    { name: "ชามะนาว", price: 25, img: "https://cdn-icons-png.flaticon.com/512/1198/1198290.png" },
+    { name: "โอวัลตินเย็น", price: 30, img: "https://cdn-icons-png.flaticon.com/512/3081/3081364.png" },
+    { name: "กาแฟเย็น", price: 35, img: "https://cdn-icons-png.flaticon.com/512/1047/1047713.png" },
+    { name: "ช็อกโกแลตร้อน", price: 30, img: "https://cdn-icons-png.flaticon.com/512/1046/1046787.png" },
+    { name: "น้ำผลไม้รวม", price: 35, img: "https://cdn-icons-png.flaticon.com/512/2738/2738798.png" },
+    { name: "น้ำสตรอว์เบอร์รี่โซดา", price: 30, img: "https://cdn-icons-png.flaticon.com/512/3433/3433083.png" }
+  ];
+
+  const menu = document.getElementById("menu");
+  const cartCount = document.getElementById("cartCount");
+  const cartPanel = document.getElementById("cartPanel");
+  const cartItems = document.getElementById("cartItems");
+  const cartTotal = document.getElementById("cartTotal");
+
+  let cart = [];
+
+  function updateCart(){
+    cartCount.textContent = cart.length;
+    cartItems.innerHTML = "";
+    let total = 0;
+    cart.forEach((item,index)=>{
+      const div = document.createElement("div");
+      div.className = "cart-item";
+      div.innerHTML = `
+        <img src="${item.img}" alt="${item.name}">
+        <p>${item.name} - ${item.price} บาท</p>
+        <button data-index="${index}">ลบ</button>
+      `;
+      div.querySelector("button").addEventListener("click",()=>{
+        cart.splice(index,1);
+        updateCart();
+      });
+      cartItems.appendChild(div);
+      total += item.price;
+    });
+    cartTotal.textContent = total;
+  }
+
+  drinks.forEach(drink=>{
+    const div = document.createElement("div");
+    div.className = "drink";
+    div.innerHTML = `
+      <img src="${drink.img}" alt="${drink.name}">
+      <h3>${drink.name}</h3>
+      <p>ราคา ${drink.price} บาท</p>
+      <button>เพิ่มเข้าตะกร้า</button>
+    `;
+    div.querySelector("button").addEventListener("click",()=>{
+      cart.push(drink);
+      updateCart();
+    });
+    menu.appendChild(div);
+  });
+
+  document.getElementById("cartBtn").addEventListener("click",()=>{
+    cartPanel.classList.toggle("active");
+  });
+});
+</script>
+
+</body>
+</html>
